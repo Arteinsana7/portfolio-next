@@ -1,4 +1,3 @@
-// import { url } from "inspector";
 
 export const navItems = [
     { name: "About", link: "#about" },
@@ -11,7 +10,7 @@ export const navItems = [
   export const gridItems = [
     {
       id: 1,
-      title: "Curieuse et Persévérante",
+      title: "Curieuse, Créative \net Persévérante",
       // description: "et persévérance",
       className: "lg:col-span-3 md:col-span-6 md:row-span-4 lg:min-h-[60vh]",
       imgClassName: "w-full h-full",
@@ -42,7 +41,7 @@ export const navItems = [
     },
     {
       id: 4,
-      title: "Riche d'expériences ",
+      title: "Riche d'expériences",
       description: "en Communication & Marketing",
       className: "lg:col-span-2 md:col-span-3 md:row-span-1",
      imgClassName: "translate-x-4 -translate-y-2",
@@ -64,7 +63,7 @@ export const navItems = [
     },
     {
       id: 6,
-      title: "Contactez-Moi ",
+      title: "Contactez-Moi",
       className: "lg:col-span-2 md:col-span-3 md:row-span-1",
       imgClassName: "",
       titleClassName: "justify-center md:max-w-full max-w-60 text-center",
@@ -85,7 +84,7 @@ export const navItems = [
     },
      {
       id: 2,
-      title: "Appear ",
+      title: "Appear",
       des: "Design d'interface UI - Design System",
       img: "/appear-design.png",
       iconLists: ["/figma.svg"],
@@ -102,7 +101,7 @@ export const navItems = [
     {
       id: 4,
       title: "Louis Donders",
-      des: "Site web pour l'artiste peintre et illustrateur Néerlandais",
+      des: "Site web pour l'artiste peintre et illustrateur néerlandais",
       video: "/donders-web.mp4",
       iconLists: ["/re.svg", "/contentful.png" ],
       link: "https://louisdonders.com",
@@ -121,51 +120,53 @@ export const navItems = [
     {
       id: 6,
       title: "Orka.tax ",
-      des: "Case d'étude : proposition d'un nouveau user flow pour l'application Orka.tax",
+      des: "StudyCase : proposition d'un nouveau user flow pour l'application Orka.tax",
       img: "/Orka.png",
       iconLists: ["/figma.svg"],
       link: "https://www.figma.com/design/HlbDcM2eurxoTsYNoZmVjb/Orka-User-Flow?node-id=0-1&t=e9B9TeP8vapFhsQ1-1",
     },
-     {
+       {
       id: 7,
-      title: "Loop",
-      des: "Progressive Web App pour parcours culturel urbain. Slow Tourism.",
-      img: "/Loop.png",
-      iconLists: ["/dock.svg","/expressjs-icon_w.png","/typescript-.svg","/re.svg"],
-      link: "https://github.com/adatechschool/loop-app",
+      title: "internal project ",
+      des: "Loader interactif (Vidéo disponible uniquement)",
+      // img: "/Internal_Projet.mov",
+      video: "/Internal_Projet_betc-web.mp4",
+      // mobile: true,
+      iconLists: ["/re.svg"],
+      // link: "https://github.com/adatechschool/onmeuble",
     },
+   
      {
       id: 8,
       title: "The Daily Space",
       des: "Site web sur l'actualité de l'espace. Appel API de la NASA",
       img: "/Daily_space.png",
       iconLists: ["/file-type-js-official.svg","/html5.svg","/file-type-css.svg"],
-      link: "https://quanghung0.github.io/The-Daily-Space/planetes.html",
+      link: "https://arteinsana7.github.io/Dataviz/",
     },
      {
       id: 9,
       title: "D-reader",
-      des: "Extention Navigateur pour Chrome. Modification de Typo dans la navigateur",
+      des: "Extension Navigateur pour Chrome. Modification de Typo dans le navigateur",
       img: "/D-reader.png",
       iconLists: ["/file-type-js-official.svg","/html5.svg","/file-type-css.svg"],
       link: "https://github.com/Arteinsana7/D-Reader/tree/Eliana",
     },
     {
       id: 10,
-      title: "OnMeuble ",
+      title: "OnMeuble",
       des: "Site e-commerce : Création d'une API REST",
       img: "/OnMeuble.png",
       iconLists: ["/re.svg", "/expressjs-icon_w.png","/node-js.svg","/supabase-logo-icon.svg"],
       link: "https://github.com/adatechschool/onmeuble",
     },
-    {
+   {
       id: 11,
-      title: "internal project ",
-      des: "Site e-commerce : Création d'une API REST",
-      // img: "/Internal_Projet.mov",
-      video: "/Internal_Projet-web.mp4",
-      iconLists: ["/re.svg"],
-      link: "https://github.com/adatechschool/onmeuble",
+      title: "Loop",
+      des: "Progressive Web App pour parcours culturel urbain. Slow Tourism.",
+      video: "/Loop_final-web.mp4",
+      iconLists: ["/dock.svg","/expressjs-icon_w.png","/typescript-.svg","/re.svg"],
+      link: "https://github.com/adatechschool/loop-app",
     },
 
   
@@ -176,7 +177,7 @@ export const navItems = [
   {
     id: 1,
     title: "Mea Pulpa",
-    des: "Logo et identité visuelle pour agent commerciale de vins naturels",
+    des: "Logo et identité visuelle pour une agente commerciale de vins naturels",
     img: "/Mea-Pulpa.jpg", 
     iconLists: [], 
     // link: "",
@@ -187,7 +188,7 @@ export const navItems = [
     des: "Création d'une identité pour une créatrice de bijoux",
     img: "/Meemosa.jpg", 
     iconLists: [], 
-    // link: "",
+    link: "https://cargocollective.com/Arteinsana",
   },
   {
     id: 3,
@@ -219,7 +220,7 @@ export const navItems = [
     },
     {
       id: 3,
-      title: "Responsable de Ventes et Marketing Digitale",
+      title: "Responsable de Ventes et Marketing Digital",
       desc: "Vendeuse de produits Spécialisés. Analyse de données de vente, stratégies & campagnes en ligne",
       className: "md:col-span-2", 
       thumbnail: "/icons-LOOP_V.png",

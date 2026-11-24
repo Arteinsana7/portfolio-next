@@ -33,7 +33,7 @@ const GraphicProjects = () => {
                     >
                         <PinContainer
                             title={item.title}
-                        // href={item.link}
+                            href={item.link}
                         >
                             <div className="flex flex-col h-[28rem] w-full">
                                 {/* Bloc image, hauteur fixe, angles propres */}
