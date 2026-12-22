@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { projects } from "@/data";
 import { PinContainer } from './ui/3d-pin'
 
+import RevealHeading from "./ui/RevealHeading";
+
 const ProjectCard = ({ item }: { item: any }) => {
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -140,10 +142,10 @@ const ProjectCard = ({ item }: { item: any }) => {
 const RecentProjects = () => {
   return (
     <div className="py-20 mt-5 " id="projects">
-      <h1 className="heading">
+      <RevealHeading>
         Mes{" "}
         <span className="text-purple">projets web</span>
-      </h1>
+      </RevealHeading>
       <div className="flex flex-wrap items-center justify-center p-10 gap-16 ">
         {projects.map((item) => (
           <ProjectCard key={item.id} item={item} />

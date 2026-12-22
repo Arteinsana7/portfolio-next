@@ -1,14 +1,15 @@
+"use client"
 import { workExperience } from '@/data'
 import React from 'react'
-import{Button} from './ui/MovingBorders'
-
+import { Button } from './ui/MovingBorders'
+import RevealHeading from './ui/RevealHeading'
 
 const Experience = () => {
   return (
     <div className="py-0  " id="experience">
-      <h1 className="heading">
+      <RevealHeading>
         Mes <span className="text-purple ">expériences</span>
-      </h1>
+      </RevealHeading>
       <div className="w-full mt-12 grid lg:grid-cols-4 grid-cols-1 gap-10 px-10 py-10">
         {workExperience.map((card) => (
           <Button
@@ -24,9 +25,9 @@ const Experience = () => {
                 className="lg:w-32 md:w-20 w-16 lg:h-32 md:h-20 h-16 object-cover rounded-lg"
               />
               <div className="lg:ms-5">
-                <h1 className="text-start text-xl md:text-2xl font-bold">
+                <h3 className="text-start text-xl md:text-2xl font-bold">
                   {card.title}
-                </h1>
+                </h3>
                 <p className="text-start text-white-100 mt-3 font-semibold">
                   {card.desc}
                 </p>

@@ -1,8 +1,10 @@
+'use client'
 import { FaLocationArrow } from "react-icons/fa6";
 import HoloBackground from "@/components/holoBackgound";
 
 import { socialMedia } from "@/data";
 import MagicButton from "./ui/MagicButton";
+import HeroSequence from "./ui/HeroSequence";
 import Image from 'next/image';
 
 const Footer = () => {
@@ -11,17 +13,22 @@ const Footer = () => {
     <footer className="w-full pt-20 pb-20 relative " id="contact">
       <HoloBackground />
       <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black-100 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black-100 pointer-events-none" />
-
-      {/* Fondu en bas */}
-
-
 
       <div className="flex flex-col items-center p-4  relative z-10">
-        <h1 className="heading lg:max-w-[45vw] p-1">
-          Discutons de la manière dont nous pouvons
-          <span className="text-purple"> Collaborer </span>
-        </h1>
+        <HeroSequence
+          headingLevel="h2"
+          heightClass="min-h-[50svh]"
+          title="Discutons de la manière dont nous pouvons collaborer"
+          description="Contactez-moi pour un projet."
+          beats={["Discutons\nde la manière", "dont nous\npouvons", "Collaborer"]}
+          accent={["collaborer"]}
+          staticContent={
+            <div className="mx-auto max-w-[92vw] lg:max-w-[75vw] text-center font-black uppercase leading-[1] tracking-tighter text-[10vw] md:text-[7vw] lg:text-[6vw] dark:text-white text-black">
+              Discutons de la manière dont nous pouvons
+              <span className="text-purple"> Collaborer </span>
+            </div>
+          }
+        />
 
         <a className="pt-10 " href="mailto:e.arteinsana@gmail.com">
           <MagicButton

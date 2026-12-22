@@ -3,14 +3,15 @@ import React, { useEffect, useRef, useState } from "react";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { CanvasRevealEffect } from "@/components/ui/CanvasRevealEffect";
+import RevealHeading from "@/components/ui/RevealHeading";
 
 const Approach = () => {
   return (
 
     <section className="w-full h-full lg:pt-30 px-10 py-20" id="methodes">
-      <h1 className="heading">
-        Méthodologies <span className="text-purple"> de travail</span>
-      </h1>
+      <RevealHeading>
+        Méthodes <span className="text-purple">Agiles</span>
+      </RevealHeading>
 
       <div className="my-20 py-10 flex flex-col lg:flex-row items-center justify-center w-full gap-4">
 

@@ -5,6 +5,7 @@ import MagicButton from "./ui/MagicButton";
 
 import { graphicProjects } from "@/data";
 import { PinContainer } from './ui/3d-pin'
+import RevealHeading from "./ui/RevealHeading";
 
 type GraphicProjectItem = {
     id: number;
@@ -21,10 +22,10 @@ const GraphicProjects = () => {
 
     return (
         <div className=" flex flex-col items-center p-4 relativepy-20 mt-5 " id="graphic-projects">
-            <h1 className="heading">
-                Mes{" "}
-                <span className="text-purple">projets graphiques</span>
-            </h1>
+            <RevealHeading>
+
+                <span className="text-purple">Identité visuelle</span>
+            </RevealHeading>
             <div className="flex flex-wrap items-center justify-center p-10 gap-16 ">
                 {projects.map((item) => (
                     <div
