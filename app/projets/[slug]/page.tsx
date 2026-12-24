@@ -4,6 +4,14 @@ import type { Metadata } from "next";
 import { projects, categoryLabels } from "@/data/projects";
 import PopIn from "@/components/ui/PopIn";
 import ProjectIntro from "@/components/ui/ProjectIntro";
+import { FloatingNav } from "@/components/ui/FloatingNav";
+
+// Same bar as the home page, with its own links. Links must start with "/"
+const projectNavItems = [
+    { name: "← Projets", link: "/#projects" },
+    { name: "Accueil", link: "/" },
+    { name: "Contact", link: "/#contact", side: "right" as const },
+];
 
 // Static export: only the slugs listed here exist, anything else is a 404
 // export const dynamicParams = false;
@@ -47,6 +55,11 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <>
             {/* Full-page intro: color + title, then the image opens, then the band */}
             <ProjectIntro project={project} />
+            <FloatingNav
+                navItems={projectNavItems}
+                ariaLabel="Navigation du projet"
+                hideOnScroll={false}
+            />
 
             <section className="section px-6 md:px-10 dark:text-white text-black">
                 <div className="mx-auto w-full max-w-[92vw] lg:max-w-[75vw]">

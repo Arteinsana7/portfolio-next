@@ -164,3 +164,16 @@ html {
   /* Always reserve the scrollbar's space, so the layout never shifts when the scroll is locked/unlocked */
   scrollbar-gutter: stable;
 }
+
+
+
+/* Hide the system cursor only while the custom cursor is active */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+/* Keep the text cursor in form fields so typing stays clear */
+html.custom-cursor input,
+html.custom-cursor textarea {
+  cursor: text !important;
+}

@@ -4,7 +4,7 @@ export const navItems = [
     { name: "Projets", link: "#projects" },
     { name: "Expérience", link: "#experience" },
     {name: "Méthodes", link :"#methodes"},
-    { name: "Contact", link: "#contact" },
+    { name: "Contact", link: "#contact", side: "right" },
   ];
   
   export const gridItems = [

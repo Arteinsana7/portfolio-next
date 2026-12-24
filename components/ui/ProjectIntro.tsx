@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+// import Link from "next/link";
 import { animate, splitText, stagger, utils } from "animejs";
 import { useLenis } from "lenis/react";
 import LazyVideo from "./LazyVideo";
@@ -171,14 +171,14 @@ export default function ProjectIntro({ project }: { project: Project }) {
                 ) : null}
             </div>
 
-            {/* Back link, shown once the intro is over its first step */}
+            {/* Back link, shown once the intro is over its first step
             <Link
                 href="/#projects"
                 className={`absolute left-5 top-5 z-30 bg-black/60 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white backdrop-blur transition-opacity duration-700 md:left-10 md:top-8 ${phase === "title" ? "invisible opacity-0" : "visible opacity-100"
                     }`}
             >
                 ← Tous les projets
-            </Link>
+            </Link> */}
 
             {/* Bottom band: categories, year and short description.
                 Slides up once the image is almost fully open */}

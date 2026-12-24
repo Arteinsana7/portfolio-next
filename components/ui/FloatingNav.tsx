@@ -1,97 +1,85 @@
 "use client";
 import React, { useState } from "react";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useMotionValueEvent,
-} from "framer-motion";
-import Link from "next/link";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { cn } from "@/lib/utils";
+import NavLink from "../NavLink";
+
+export type NavItem = {
+  name: string;
+  link: string;
+  icon?: JSX.Element;
+  // "right" pushes the item to the right side of the bar, anything else stays on the left
+  side?: "left" | "right";
+};
 
 export const FloatingNav = ({
   navItems,
   className,
+  ariaLabel = "Navigation principale",
+  hideOnScroll = true,
 }: {
-  navItems: {
-    name: string;
-    link: string;
-    icon?: JSX.Element;
-  }[];
+  navItems: NavItem[];
   className?: string;
+  ariaLabel?: string;
+  // true: the bar hides when scrolling down and comes back when scrolling up.
+  // false: the bar always stays visible (used on project pages)
+  hideOnScroll?: boolean;
 }) => {
   const { scrollYProgress } = useScroll();
 
-  // set true for the initial state so that nav bar is visible in the hero section
+  // Visible at first, so the nav shows in the hero section
   const [visible, setVisible] = useState(true);
 
   useMotionValueEvent(scrollYProgress, "change", (current) => {
-    // Check if current is not undefined and is a number
-    if (typeof current === "number") {
-      let direction = current! - scrollYProgress.getPrevious()!;
+    if (!hideOnScroll || typeof current !== "number") return;
+    const direction = current - (scrollYProgress.getPrevious() ?? 0);
 
-      if (scrollYProgress.get() < 0.05) {
-        // also set true for the initial state
-        setVisible(true);
-      } else {
-        if (direction < 0) {
-          setVisible(true);
-        } else {
-          setVisible(false);
-        }
-      }
+    if (scrollYProgress.get() < 0.05) {
+      setVisible(true);
+    } else {
+      // Scrolling up shows the nav, scrolling down hides it
+      setVisible(direction < 0);
     }
   });
 
+  // Two groups: the main links on the left, the "right" ones (contact) on the right
+  const leftItems = navItems.filter((item) => item.side !== "right");
+  const rightItems = navItems.filter((item) => item.side === "right");
+
+  // The bar spans the full width but must not block clicks on the page behind it,
+  // so only the link groups receive pointer events (and only while visible)
+  const groupPointer = visible ? "pointer-events-auto" : "pointer-events-none";
+
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        initial={{
-          opacity: 1,
-          y: -100,
-        }}
-        animate={{
-          y: visible ? 0 : -100,
-          opacity: visible ? 1 : 0,
-        }}
-        transition={{
-          duration: 0.2,
-        }}
-        className={cn(
-          // change rounded-full to rounded-lg
-          // remove dark:border-white/[0.2] dark:bg-black bg-white border-transparent
-          // change  pr-2 pl-8 py-2 to px-10 py-5
-          "flex max-w-[95vw] md:max-w-fit md:min-w-[70vw] lg:min-w-fit fixed z-[5000] top-10 inset-x-0 mx-auto px-3 md:px-10 py-3 md:py-5 rounded-lg border border-black/.1 shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.08)] items-center justify-center space-x-1 md:space-x-4 ",
-          "mx-4 md:mx-auto",
-          className
-        )}
-        style={{
-          backdropFilter: "blur(16px) saturate(180%) ",
-          backgroundColor: "rgba(17, 25, 40, 0.75)",
-          borderRadius: "12px",
-          border: "1px solid rgba(255, 255, 255, 0.125)",
-        }}
+    // mix-blend-difference MUST be on this fixed element itself: a blend mode on a child
+    // would only blend with its own (transparent) parent and have no visible effect
+    <motion.div
+      initial={{ opacity: 1, y: -100 }}
+      animate={{ y: visible ? 0 : -100, opacity: visible ? 1 : 0 }}
+      transition={{ duration: 0.2 }}
+      // Keyboard users tabbing into a hidden nav must see it again
+      onFocusCapture={() => setVisible(true)}
+      style={{ pointerEvents: "none" }}
+      className={cn("fixed inset-x-0 top-0 z-[5000] text-white mix-blend-difference", className)}
+    >
+      <nav
+        aria-label={ariaLabel}
+        className="flex items-start justify-between px-4 pt-3 md:px-7 md:pt-5"
       >
-        {navItems.map((navItem: any, idx: number) => (
-          <Link
-            key={`link=${idx}`}
-            href={navItem.link}
-            className={cn(
-              "relative dark:text-neutral-50 items-center  flex space-x-1 text-neutral-600 dark:hover:text-neutral-300 hover:text-neutral-500"
-            )}
-          >
-            <span className="block sm:hidden">{navItem.icon}</span>
-            {/* add !cursor-pointer */}
-            {/* remove hidden sm:block for the mobile responsive */}
-            <span className="text-xs md:text-sm !cursor-pointer whitespace-nowrap">{navItem.name}</span>
-          </Link>
-        ))}
-        {/* remove this login btn */}
-        {/* <button className="border text-sm font-medium relative border-neutral-200 dark:border-white/[0.2] text-black dark:text-white px-4 py-2 rounded-full">
-          <span>Login</span>
-          <span className="absolute inset-x-0 w-1/2 mx-auto -bottom-px bg-gradient-to-r from-transparent via-blue-500 to-transparent  h-px" />
-        </button> */}
-      </motion.div>
-    </AnimatePresence>
+        <div className={cn("flex flex-wrap gap-x-4 md:gap-x-8", groupPointer)}>
+          {leftItems.map((item) => (
+            <NavLink key={item.link} href={item.link} label={item.name} />
+          ))}
+        </div>
+
+        {rightItems.length > 0 && (
+          <div className={cn("flex flex-wrap gap-x-4 md:gap-x-8", groupPointer)}>
+            {rightItems.map((item) => (
+              <NavLink key={item.link} href={item.link} label={item.name} underline />
+            ))}
+          </div>
+        )}
+      </nav>
+    </motion.div>
   );
 };
