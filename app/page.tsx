@@ -9,16 +9,17 @@ import RecentProjects from "@/components/RecentProjects";
 import Experience from "@/components/Experience";
 import Approach from "@/components/Approach";
 import Foother from "@/components/Foother";
-
+import Projects from "@/components/ui/Projects";
 const Home = () => {
   return (
     <main className="relative bg-black-100 flex justify-center items-center flex-col overflow-clip mx-auto sm:px-10 md:p-0">
-      <div className=" W-full ">
+      <div className=" w-full ">
         <FloatingNav navItems={navItems} />
         <Hero />
         <Grid />
-        <RecentProjects />
-        <GraphicProjects />
+        <Projects />
+        {/* <RecentProjects />
+        <GraphicProjects /> */}
         <Experience />
         <Approach />
         <Foother />

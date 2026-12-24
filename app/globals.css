@@ -135,3 +135,32 @@
 .seq-toggle .icon-play { display: none; }
 .seq-toggle[data-state="stopped"] .icon-play { display: block; }
 .seq-toggle[data-state="stopped"] .icon-pause { display: none; }
+
+
+/* Pop-in on scroll: starts hidden, lifted and slightly smaller */
+.pop-in {
+  opacity: 0;
+  transform: translateY(3rem) scale(0.96);
+  transition:
+    opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pop-in.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* No animation without JavaScript or for reduced motion: show everything */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .pop-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+html {
+  /* Always reserve the scrollbar's space, so the layout never shifts when the scroll is locked/unlocked */
+  scrollbar-gutter: stable;
+}
