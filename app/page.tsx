@@ -1,3 +1,5 @@
+
+
 // import Image from "next/image";
 import Hero from "../components/Hero";
 import Grid from "../components/Grid";
@@ -6,8 +8,6 @@ import GraphicProjects from "../components/GraphicProjets";
 import { FloatingNav } from "../components/ui/FloatingNav";
 import { navItems } from "@/data";
 import RecentProjects from "@/components/RecentProjects";
-import Experience from "@/components/Experience";
-import Approach from "@/components/Approach";
 import Foother from "@/components/Foother";
 import Projects from "@/components/ui/Projects";
 const Home = () => {
@@ -16,12 +16,11 @@ const Home = () => {
       <div className=" w-full ">
         <FloatingNav navItems={navItems} />
         <Hero />
-        <Grid />
+        {/* <Grid /> */}
         <Projects />
         {/* <RecentProjects />
         <GraphicProjects /> */}
-        <Experience />
-        <Approach />
+        {/* Experience and Approach now live on the /a-propos page */}
         <Foother />
       </div>
     </main>

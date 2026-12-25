@@ -1,10 +1,9 @@
 
 export const navItems = [
-    { name: "About", link: "#about" },
+    { name: "About", link: "/a-propos" },
     { name: "Projets", link: "#projects" },
-    { name: "Expérience", link: "#experience" },
-    {name: "Méthodes", link :"#methodes"},
-    { name: "Contact", link: "#contact", side: "right" },
+    // "as const": the type of the bar only accepts "left" or "right", not any string
+    { name: "Contact", link: "#contact", side: "right" as const },
   ];
   
   export const gridItems = [
