@@ -42,6 +42,9 @@ export const projects: Project[] = [
     iconLists: ["/next.svg", "/tailwind.svg", "/anime-js.png", "/storybook-icon.png"],
     link: "https://www.betc.com/fr",
     categories: ["developpement"],
+     year: 2025, // TODO: the real year
+    context: "TODO: school, agency, freelance...",
+    body: "TODO: longer description of the project.\n\nA blank line makes a new paragraph.",
     // year: , context:
   },
   {
