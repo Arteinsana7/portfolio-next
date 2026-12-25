@@ -14,7 +14,7 @@ const Footer = () => {
       <HoloBackground />
       <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black-100 pointer-events-none" />
 
-      <div className="flex flex-col items-center p-4  relative z-10">
+      <div className="flex flex-col items-center py-4 relative z-10">
         <HeroSequence
           headingLevel="h2"
           heightClass="min-h-[50svh]"

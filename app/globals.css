@@ -177,3 +177,41 @@ html.custom-cursor input,
 html.custom-cursor textarea {
   cursor: text !important;
 }
+
+
+
+/* Layout tokens, shared by the navigation, the hero and every section.
+   --page-x = margin on the left and right of the page (16px on phones, 28px from md up)
+   --gutter = space between the columns of the grid */
+:root {
+  --page-x: 1rem;
+  --gutter: 1rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --page-x: 1.75rem;
+  }
+}
+
+@layer utilities {
+  /* px-page = the page margin on the left and right. Use it on any section that should line up with the nav */
+  .px-page {
+    padding-left: var(--page-x);
+    padding-right: var(--page-x);
+  }
+
+  /* Reusable page grid: 6 columns on phones, 12 from md up, with the page margin on both sides.
+     Place children with md:[grid-column:3/-1], col-span-6, etc. */
+  .main-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-left: var(--page-x);
+    padding-right: var(--page-x);
+  }
+  @media (min-width: 768px) {
+    .main-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+}

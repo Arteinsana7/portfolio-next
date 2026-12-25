@@ -1,56 +1,67 @@
-
 "use client";
 import { useEffect, useRef, ReactNode } from "react";
 import { createTimeline, splitText, stagger, utils } from "animejs";
 
-
 type Props = {
     beats?: string[];
     accent?: string[];
-    title?: string; // texte lu par les lecteurs d'écran
+    title?: string; // text read by screen readers
     description?: string;
     headingLevel?: "h1" | "h2";
     heightClass?: string;
     labelStop?: string;
     labelPlay?: string;
     staticContent?: ReactNode;
+    // Horizontal alignment of the text, "left" by default
+    align?: "left" | "center" | "center-left";
 };
 
-// Valeurs du hero : elles iront dans messages/*.json au moment de l'i18n
+// Hero values: they will move to messages/*.json when i18n is set up
 const DEFAULT_BEATS = [
-    "Bonjour",
-    "Je m’appelle\nEliana",
+    "Bonjour !",
+    "je m’appelle\nEliana",
     "Je suis\nCréative 360°",
-    "Typographie\net identité\nvisuelle",
-    "Designeuse\ndigitale",
-    "Développeuse\nfront end",
+    "Typographie\n& Identité\nVisuelle",
+    "Designeuse\nDigitale",
+    "Développeuse\nFront end",
 ];
 const DEFAULT_ACCENT = ["eliana", "360°"];
 
-// Durées en millisecondes
+// Classes for each alignment. items-* moves the lines inside the column, text-* aligns wrapped text
+const ALIGN_CLASSES = {
+    left: "items-start text-left",
+    center: "items-center text-center",
+    "center-left": { outer: "items-center text-left", inner: "items-start" },
+} as const;
+
+// Durations in milliseconds
 const ENTER = 550;
 const EXIT = 400;
-const STEP = 22; // décalage entre deux lettres
-const OVERLAP = 200; // la phrase suivante entre pendant que l'autre sort
-const LOOP_DELAY = 600; // pause avant de recommencer
-const holdFor = (letters: number) => 350 + letters * 30; // temps de lecture
+const STEP = 22; // delay between two letters
+const OVERLAP = 200; // the next phrase enters while the previous one leaves
+const LOOP_DELAY = 600; // pause before the loop restarts
+const holdFor = (letters: number) => 350 + letters * 30; // reading time
 
-// Les lettres cachées partent assez loin pour sortir de la fenêtre agrandie
+// Hidden letters start far enough to be outside the enlarged clipping window
 const HIDE = "250%";
 
-// Fenêtre de découpe : plus grande que la ligne, sans changer la mise en page
+// Clipping window: bigger than the line, without changing the layout
 const WINDOW = "overflow-clip p-[0.2em] -m-[0.2em]";
+// Line height of the animated text: 1 = tight, 1.1 to 1.2 = more space between lines
+const LEADING = "leading-[1.12]";
 
 const stripPunctuation = (word: string) => word.replace(/[.,;:!?]/g, "");
 
-// Taille de police qui fait tenir la ligne la plus longue dans la largeur
-// Une seule taille pour toute la séquence : celle qui fait tenir la ligne la plus longue
-const fitSizeAll = (beats: string[]) => {
+// One single font size for the whole sequence: the one that makes the longest line fit the width.
+// The available width is the screen minus the two page margins (--page-x, same as the nav bar).
+// 0.58 = average letter width in em for lowercase text (capitals would need about 0.66)
+// 0.98 = small safety margin so the longest line never touches the edge
+const fitSize = (beats: string[]) => {
     const longest = Math.max(
         ...beats.flatMap((beat) => beat.split("\n").map((line) => line.length))
     );
-    const vw = Math.min(18, 88 / (0.66 * longest));
-    return `min(${vw.toFixed(2)}vw, 16rem)`;
+    const factor = (0.98 / (0.58 * longest)).toFixed(4);
+    return `min(calc((100vw - 2 * var(--page-x)) * ${factor}), 18vw, 16rem)`;
 };
 
 export default function HeroSequence({
@@ -63,11 +74,13 @@ export default function HeroSequence({
     labelStop = "Figer l'animation",
     labelPlay = "Rejouer",
     staticContent,
+    align = "center",
 }: Props) {
     const rootRef = useRef<HTMLDivElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
     const Heading = headingLevel;
-    const size = fitSizeAll(beats);
+    const alignClasses = ALIGN_CLASSES[align];
+    const size = fitSize(beats);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -86,7 +99,7 @@ export default function HeroSequence({
             }
         };
 
-        // une liste de lettres par phrase
+        // one list of letters per phrase
         const beatChars = beatEls.map((beat) =>
             Array.from(beat.querySelectorAll<HTMLElement>("[data-line]")).flatMap(
                 (lineEl) => {
@@ -103,11 +116,11 @@ export default function HeroSequence({
         );
         const allChars = beatChars.flat();
 
-        // tout est caché hors de sa fenêtre avant d'afficher quoi que ce soit
+        // everything is hidden outside its window before anything is shown
         utils.set(allChars, { y: HIDE });
         beatEls.forEach((el) => (el.style.visibility = "visible"));
 
-        // la timeline attend d'être visible à l'écran pour démarrer
+        // the timeline waits until the block is visible on screen before starting
         const tl = createTimeline({
             loop: true,
             loopDelay: LOOP_DELAY,
@@ -131,7 +144,7 @@ export default function HeroSequence({
             t += EXIT + (chars.length - 1) * (STEP / 2) - OVERLAP;
         });
 
-        // l'état du bouton pilote l'icône affichée et son nom pour les lecteurs d'écran
+        // the button state drives the displayed icon and its name for screen readers
         const setState = (state: "playing" | "stopped") => {
             if (!button) return;
             const label = state === "playing" ? labelStop : labelPlay;
@@ -140,7 +153,7 @@ export default function HeroSequence({
             button.title = label;
         };
 
-        // l'animation joue seulement quand le bloc est visible, sauf si la personne l'a figée
+        // the animation only plays while the block is visible, unless the person froze it
         let stopped = false;
         const observer = new IntersectionObserver(
             ([entry]) => {
@@ -152,7 +165,7 @@ export default function HeroSequence({
         );
         observer.observe(root);
 
-        // le bouton remplace l'animation par le texte fixe, ou rejoue
+        // the button swaps the animation for the fixed text, or plays it again
         const toggle = () => {
             if (!stopped) {
                 tl.pause();
@@ -184,25 +197,28 @@ export default function HeroSequence({
     }, []);
 
     return (
-        <div ref={rootRef} className="relative w-full">
+        // main-grid = the shared grid from globals.css (page margins + 6 columns on phones, 12 from md up).
+        // col-start-1 only works on a DIRECT child of a grid, so the grid is created here
+        // and the text block below is the child that is placed on the columns
+        <div ref={rootRef} className="main-grid relative w-full">
             <Heading className="sr-only">{title}</Heading>
             <p className="sr-only">{description}</p>
 
-            <div aria-hidden="true" className={`relative w-full ${heightClass}`}>
+            {/* From column 1 to the last column. Same as writing col-start-1 col-end-[-1] */}
+            <div aria-hidden="true" className={`relative col-span-full ${heightClass}`}>
                 <div data-beats className="absolute inset-0">
                     {beats.map((beat, b) => (
                         <div
                             key={b}
                             data-beat
-                            style={{ fontSize: fitSizeAll(beats) }}
-                            className="seq-beat absolute inset-0 flex flex-col items-center justify-center text-center"
+                            style={{ fontSize: size }}
+                            className={`seq-beat absolute inset-0 flex flex-col justify-center ${alignClasses}`}
                         >
                             {beat.split("\n").map((line, l) => (
                                 <div
                                     key={l}
                                     data-line
-                                    className={`${WINDOW} whitespace-nowrap font-black uppercase leading-[1] tracking-tight dark:text-white text-black`}
-                                >
+                                    className={`${WINDOW} whitespace-nowrap font-black ${LEADING} tracking-tight dark:text-white text-black`}                                >
                                     {line}
                                 </div>
                             ))}
@@ -212,13 +228,13 @@ export default function HeroSequence({
 
                 <div
                     data-static
-                    className={`seq-static ${heightClass} flex-col items-center justify-center gap-3 text-center`}
+                    className={`seq-static ${heightClass} flex-col justify-center gap-3 ${alignClasses}`}
                 >
                     {staticContent ??
                         beats.map((beat) => (
                             <p
                                 key={beat}
-                                className="text-[9vw] font-black uppercase leading-none tracking-tight md:text-5xl dark:text-white text-black"
+                                className="text-[9vw] font-black leading-none tracking-tight md:text-5xl dark:text-white text-black"
                             >
                                 {beat.replace(/\n/g, " ")}
                             </p>
@@ -226,13 +242,14 @@ export default function HeroSequence({
                 </div>
             </div>
 
+            {/* right-[var(--page-x)]: the button follows the page margin instead of touching the screen edge */}
             <button
                 ref={toggleRef}
                 type="button"
                 data-state="playing"
                 aria-label={labelStop}
                 title={labelStop}
-                className="seq-toggle absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center border-2 border-current transition-colors hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-white text-black dark:hover:bg-white dark:hover:text-black"
+                className="seq-toggle absolute bottom-0 right-[var(--page-x)] flex h-11 w-11 items-center justify-center border-2 border-current transition-colors hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-white text-black dark:hover:bg-white dark:hover:text-black"
             >
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="icon-pause h-5 w-5">
                     <rect x="5" y="4" width="5" height="16" />
@@ -245,3 +262,5 @@ export default function HeroSequence({
         </div>
     );
 }
+
+
