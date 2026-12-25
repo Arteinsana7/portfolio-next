@@ -1,10 +1,19 @@
+
 "use client";
-import { useEffect, useRef, ReactNode } from "react";
+import { useEffect, useRef, ReactNode, CSSProperties } from "react";
 import { createTimeline, splitText, stagger, utils } from "animejs";
+import { categoryColors } from "@/data/projects";
+
+// The 3 category keys that already exist in data/projects.ts (developpement, ux-ui, identite)
+type CategoryKey = keyof typeof categoryColors;
 
 type Props = {
     beats?: string[];
+    // Words shown in purple (brand color). Lowercase, punctuation ignored
     accent?: string[];
+    // Words shown with the color of a project category. Lowercase word -> category key.
+    // The colors come from categoryColors, the same ones used in the project pages
+    categoryWords?: Record<string, CategoryKey>;
     title?: string; // text read by screen readers
     description?: string;
     headingLevel?: "h1" | "h2";
@@ -12,7 +21,17 @@ type Props = {
     labelStop?: string;
     labelPlay?: string;
     staticContent?: ReactNode;
-    // Horizontal alignment of the text, "left" by default
+    // Share of the available width taken by the longest line (0 to 1). 0.98 = full width
+    fill?: number;
+    // First column of the text block from md up (1 to 12), the block goes to the last column.
+    // 1 = from the page margin, 7 = from the middle of the page.
+    // The font size is computed on the width of these columns. On phones, the block is full width
+    startCol?: number;
+    // Alignment of the text, "center" by default (hero and footer):
+    // - "left": every phrase starts from the left edge of the block (the page margin, or startCol)
+    // - "center": every phrase is centered in the block, lines centered
+    // - "center-left": the block is centered, and every phrase starts from the same left edge
+    // In every mode, the first line of each phrase starts at the same height
     align?: "left" | "center" | "center-left";
 };
 
@@ -20,18 +39,44 @@ type Props = {
 const DEFAULT_BEATS = [
     "Bonjour !",
     "je m’appelle\nEliana",
-    "Je suis\nCréative 360°",
-    "Typographie\n& Identité\nVisuelle",
+
+    "Créative 360°",
+    "Typographie\n& Identité",
     "Designeuse\nDigitale",
     "Développeuse\nFront end",
 ];
 const DEFAULT_ACCENT = ["eliana", "360°"];
+const DEFAULT_CATEGORY_WORDS: Record<string, CategoryKey> = {
+    identité: "identite",
+    designeuse: "ux-ui",
+    développeuse: "developpement",
+};
 
-// Classes for each alignment. items-* moves the lines inside the column, text-* aligns wrapped text
+// Classes for each alignment:
+// - place: where the whole sequence sits horizontally in the block
+// - self: where each phrase sits inside the sequence (justify-self-start = on the shared left edge,
+//   justify-self-center = in the middle of the sequence)
+// - lines: how the lines are aligned inside a phrase
+// - block: same as place, for the frozen (static) text
 const ALIGN_CLASSES = {
-    left: "items-start text-left",
-    center: "items-center text-center",
-    "center-left": { outer: "items-center text-left", inner: "items-start" },
+    left: {
+        place: "justify-start",
+        self: "justify-self-start",
+        lines: "items-start text-left",
+        block: "items-start",
+    },
+    center: {
+        place: "justify-center",
+        self: "justify-self-center",
+        lines: "items-center text-center",
+        block: "items-center",
+    },
+    "center-left": {
+        place: "justify-center",
+        self: "justify-self-start",
+        lines: "items-start text-left",
+        block: "items-center",
+    },
 } as const;
 
 // Durations in milliseconds
@@ -47,26 +92,34 @@ const HIDE = "250%";
 
 // Clipping window: bigger than the line, without changing the layout
 const WINDOW = "overflow-clip p-[0.2em] -m-[0.2em]";
+
 // Line height of the animated text: 1 = tight, 1.1 to 1.2 = more space between lines
 const LEADING = "leading-[1.12]";
 
 const stripPunctuation = (word: string) => word.replace(/[.,;:!?]/g, "");
 
-// One single font size for the whole sequence: the one that makes the longest line fit the width.
-// The available width is the screen minus the two page margins (--page-x, same as the nav bar).
+// Font sizes of the sequence: the one that makes the longest line take "fill" of the available width.
 // 0.58 = average letter width in em for lowercase text (capitals would need about 0.66)
-// 0.98 = small safety margin so the longest line never touches the edge
-const fitSize = (beats: string[]) => {
+// - mobile: the available width is the screen minus the two page margins (--page-x, same as the nav bar)
+// - desktop (md and up, 12 columns): the available width is the columns from startCol to the last one.
+//   12 columns and 11 gutters fill the content width, so n columns = (content - 11 gutters) * n / 12
+//   plus (n - 1) gutters
+const fitSizes = (beats: string[], fill: number, startCol: number) => {
     const longest = Math.max(
         ...beats.flatMap((beat) => beat.split("\n").map((line) => line.length))
     );
-    const factor = (0.98 / (0.58 * longest)).toFixed(4);
-    return `min(calc((100vw - 2 * var(--page-x)) * ${factor}), 18vw, 16rem)`;
+    const k = (fill / (0.58 * longest)).toFixed(4);
+    const content = "(100vw - 2 * var(--page-x))";
+    const cols = 13 - startCol;
+    const region = `((${content} - 11 * var(--gutter)) * ${cols} / 12 + ${cols - 1} * var(--gutter))`;
+    const size = (width: string) => `min(calc(${width} * ${k}), 18vw, 16rem)`;
+    return { mobile: size(content), desktop: size(region) };
 };
 
 export default function HeroSequence({
     beats = DEFAULT_BEATS,
     accent = DEFAULT_ACCENT,
+    categoryWords = DEFAULT_CATEGORY_WORDS,
     title = "Eliana, designeuse digitale et développeuse front end",
     description = "Créative 360. Typographie et identité visuelle.",
     headingLevel = "h1",
@@ -74,13 +127,15 @@ export default function HeroSequence({
     labelStop = "Figer l'animation",
     labelPlay = "Rejouer",
     staticContent,
+    fill = 0.98,
+    startCol = 1,
     align = "center",
 }: Props) {
     const rootRef = useRef<HTMLDivElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
     const Heading = headingLevel;
     const alignClasses = ALIGN_CLASSES[align];
-    const size = fitSize(beats);
+    const sizes = fitSizes(beats, fill, startCol);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -93,8 +148,15 @@ export default function HeroSequence({
         const button = toggleRef.current;
         const splits: ReturnType<typeof splitText>[] = [];
 
-        const markAccent = (word: HTMLElement) => {
-            if (accent.includes(stripPunctuation(word.textContent ?? "").toLowerCase())) {
+        // purple for the "accent" words, the category color for the "categoryWords"
+        const markWord = (word: HTMLElement) => {
+            const clean = stripPunctuation(word.textContent ?? "").toLowerCase();
+            const category = categoryWords[clean];
+            if (category) {
+                // inline style: the color is a runtime value, Tailwind cannot generate it.
+                // It wins over the text color inherited from the line
+                word.style.color = categoryColors[category];
+            } else if (accent.includes(clean)) {
                 word.classList.add("text-purple");
             }
         };
@@ -109,7 +171,7 @@ export default function HeroSequence({
                         accessible: false,
                     });
                     splits.push(split);
-                    split.words.forEach(markAccent);
+                    split.words.forEach(markWord);
                     return split.chars;
                 }
             )
@@ -198,47 +260,71 @@ export default function HeroSequence({
 
     return (
         // main-grid = the shared grid from globals.css (page margins + 6 columns on phones, 12 from md up).
-        // col-start-1 only works on a DIRECT child of a grid, so the grid is created here
-        // and the text block below is the child that is placed on the columns
+        // The grid is created here, and the text block below is the child placed on the columns
         <div ref={rootRef} className="main-grid relative w-full">
             <Heading className="sr-only">{title}</Heading>
             <p className="sr-only">{description}</p>
 
-            {/* From column 1 to the last column. Same as writing col-start-1 col-end-[-1] */}
-            <div aria-hidden="true" className={`relative col-span-full ${heightClass}`}>
-                <div data-beats className="absolute inset-0">
-                    {beats.map((beat, b) => (
-                        <div
-                            key={b}
-                            data-beat
-                            style={{ fontSize: size }}
-                            className={`seq-beat absolute inset-0 flex flex-col justify-center ${alignClasses}`}
-                        >
-                            {beat.split("\n").map((line, l) => (
-                                <div
-                                    key={l}
-                                    data-line
-                                    className={`${WINDOW} whitespace-nowrap font-black ${LEADING} tracking-tight dark:text-white text-black`}                                >
-                                    {line}
-                                </div>
-                            ))}
-                        </div>
-                    ))}
+            {/* Phones: all the columns. From md up: from startCol to the last column.
+                The column number goes through a CSS variable, because Tailwind cannot build
+                a class name from a JS value */}
+            <div
+                aria-hidden="true"
+                style={{ "--start-col": startCol } as CSSProperties}
+                className={`relative col-span-full md:[grid-column:var(--start-col)/-1] ${heightClass}`}
+            >
+                {/* Animated text. The font size is set here and inherited by every phrase
+                    (one size on phones, another one from md up, because the width is not the same).
+                    flex + place: puts the whole sequence on the left or in the middle of the block,
+                    items-center: centers the whole sequence vertically in the block */}
+                <div
+                    data-beats
+                    style={{ "--fit-m": sizes.mobile, "--fit-md": sizes.desktop } as CSSProperties}
+                    className={`absolute inset-0 flex items-center text-[length:var(--fit-m)] md:text-[length:var(--fit-md)] ${alignClasses.place}`}
+                >
+                    {/* All phrases share the SAME grid cell (col-start-1 row-start-1), so they are stacked
+                        on top of each other. The cell is as wide as the widest phrase and as tall as the
+                        tallest one. self-start: every phrase hangs from the top of the cell, so the first
+                        line of each phrase always starts at the same height. "self" places each phrase
+                        horizontally in the cell */}
+                    <div className="grid">
+                        {beats.map((beat, b) => (
+                            <div
+                                key={b}
+                                data-beat
+                                className={`seq-beat col-start-1 row-start-1 flex flex-col self-start ${alignClasses.self} ${alignClasses.lines}`}
+                            >
+                                {beat.split("\n").map((line, l) => (
+                                    <div
+                                        key={l}
+                                        data-line
+                                        className={`${WINDOW} whitespace-nowrap font-black ${LEADING} tracking-tight dark:text-white text-black`}
+                                    >
+                                        {line}
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
                 </div>
 
+                {/* Frozen text, shown when the person stops the animation */}
                 <div
                     data-static
-                    className={`seq-static ${heightClass} flex-col justify-center gap-3 ${alignClasses}`}
+                    className={`seq-static ${heightClass} flex-col justify-center gap-3 ${alignClasses.block}`}
                 >
-                    {staticContent ??
-                        beats.map((beat) => (
-                            <p
-                                key={beat}
-                                className="text-[9vw] font-black leading-none tracking-tight md:text-5xl dark:text-white text-black"
-                            >
-                                {beat.replace(/\n/g, " ")}
-                            </p>
-                        ))}
+                    {staticContent ?? (
+                        <div className={`flex flex-col gap-3 ${alignClasses.lines}`}>
+                            {beats.map((beat) => (
+                                <p
+                                    key={beat}
+                                    className="text-[9vw] font-black leading-none tracking-tight md:text-5xl dark:text-white text-black"
+                                >
+                                    {beat.replace(/\n/g, " ")}
+                                </p>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -262,5 +348,3 @@ export default function HeroSequence({
         </div>
     );
 }
-
-
